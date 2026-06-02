@@ -1,0 +1,22 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       toy_inventory
+      POSTGRES_USER:     toy_user
+      POSTGRES_PASSWORD: toy_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d   # auto-runs *.sql in order on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U toy_user -d toy_inventory"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pg_data:
